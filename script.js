@@ -14,6 +14,19 @@ const dummyUsers = [
     }
 ];
 
+const adminUser = {
+    email: "admin@skullcrush.com",
+    password: "admin123",
+    name: "Admin SKULL CRUSH",
+    role: "admin"
+};
+
+const ticketPrices = {
+    "Mosh Pit": 750000,
+    "VIP Skull Zone": 1500000,
+    "Tribune": 450000
+};
+
 // ==========================================
 // ELEMEN DOM
 // ==========================================
@@ -26,6 +39,14 @@ const showLoginBtn = document.getElementById('show-login');
 
 const userDisplayName = document.getElementById('user-display-name');
 const btnLogout = document.getElementById('btn-logout');
+const venueLink = document.querySelector('.btn-venue-link');
+const adminDashboard = document.getElementById('admin-dashboard');
+const customerContent = document.querySelectorAll('.customer-content');
+const adminTicketsSold = document.getElementById('admin-tickets-sold');
+const adminRevenue = document.getElementById('admin-revenue');
+const adminCategorySales = document.getElementById('admin-category-sales');
+const adminTransactionList = document.getElementById('admin-transaction-list');
+const adminEmptyState = document.getElementById('admin-empty-state');
 
 // Modal & Checkout Elements
 const checkoutModal = document.getElementById('checkout-modal');
@@ -70,17 +91,17 @@ loginForm.addEventListener('submit', (e) => {
     const emailInput = document.getElementById('login-email').value.trim();
     const passwordInput = document.getElementById('login-password').value.trim();
 
-    const foundUser = dummyUsers.find(
-        user => user.email === emailInput && user.password === passwordInput
-    );
+    const foundUser = emailInput === adminUser.email && passwordInput === adminUser.password
+        ? adminUser
+        : dummyUsers.find(user => user.email === emailInput && user.password === passwordInput);
 
     if (foundUser) {
         alert(`Selamat datang di arena, ${foundUser.name}! 🤘🔥`);
         localStorage.setItem('loggedInUser', JSON.stringify(foundUser));
-        showMainApp(foundUser.name);
+        showMainApp(foundUser);
         loginForm.reset();
     } else {
-        alert("❌ Email atau Password salah!\n");
+        alert("❌ Email atau Password salah!\n\n💡 Akun demo:\n1. Admin: admin@skullcrush.com / admin123\n2. metalhead@gmail.com / metal123\n3. headbanger@gmail.com / head123");
     }
 });
 
@@ -96,7 +117,7 @@ registerForm.addEventListener('submit', (e) => {
         return;
     }
 
-    const newUser = { name: nameInput, email: emailInput, password: passwordInput };
+    const newUser = { name: nameInput, email: emailInput, password: passwordInput, role: "user" };
     dummyUsers.push(newUser);
 
     alert("✅ Akun berhasil dibuat! Silakan masuk.");
@@ -112,18 +133,98 @@ btnLogout.addEventListener('click', () => {
     alert("Kamu telah keluar dari arena. ☠️");
 });
 
-function showMainApp(userName) {
-    userDisplayName.textContent = userName;
+function showMainApp(user) {
+    const isAdmin = user.role === "admin";
+    userDisplayName.textContent = user.name;
     authSection.classList.add('hidden');
     mainContent.classList.remove('hidden');
+    adminDashboard.classList.toggle('hidden', !isAdmin);
+    venueLink.classList.toggle('hidden', isAdmin);
+    customerContent.forEach(section => section.classList.toggle('hidden', isAdmin));
+    if (isAdmin) {
+        renderAdminDashboard();
+    }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
     const savedUser = JSON.parse(localStorage.getItem('loggedInUser'));
     if (savedUser) {
-        showMainApp(savedUser.name);
+        showMainApp(savedUser);
     }
 });
+
+function readTicketSales() {
+    try {
+        const sales = JSON.parse(localStorage.getItem('ticketSales') || '[]');
+        if (!Array.isArray(sales)) {
+            throw new Error("Data penjualan harus berupa daftar transaksi.");
+        }
+        return sales;
+    } catch (error) {
+        console.error("Gagal membaca data penjualan:", error);
+        alert("Data penjualan tidak dapat dibaca. Periksa penyimpanan browser.");
+        return null;
+    }
+}
+
+function formatRupiah(amount) {
+    return `Rp ${amount.toLocaleString('id-ID')}`;
+}
+
+function renderAdminDashboard() {
+    const sales = readTicketSales();
+    if (!sales) {
+        return;
+    }
+
+    const categoryTotals = {};
+    let totalTickets = 0;
+    let totalRevenue = 0;
+
+    sales.forEach(sale => {
+        totalTickets += sale.quantity;
+        totalRevenue += sale.total;
+        if (!categoryTotals[sale.ticketType]) {
+            categoryTotals[sale.ticketType] = { quantity: 0, revenue: 0 };
+        }
+        categoryTotals[sale.ticketType].quantity += sale.quantity;
+        categoryTotals[sale.ticketType].revenue += sale.total;
+    });
+
+    adminTicketsSold.textContent = totalTickets.toLocaleString('id-ID');
+    adminRevenue.textContent = formatRupiah(totalRevenue);
+    adminCategorySales.textContent = "";
+    Object.keys(ticketPrices).forEach(category => {
+        const totals = categoryTotals[category] || { quantity: 0, revenue: 0 };
+        const row = document.createElement('tr');
+        [category, totals.quantity.toLocaleString('id-ID'), formatRupiah(totals.revenue)].forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        adminCategorySales.appendChild(row);
+    });
+
+    adminTransactionList.textContent = "";
+    sales.slice().reverse().slice(0, 10).forEach(sale => {
+        const row = document.createElement('tr');
+        const values = [
+            sale.ticketId,
+            sale.buyer,
+            sale.ticketType,
+            sale.quantity.toLocaleString('id-ID'),
+            formatRupiah(sale.total),
+            new Date(sale.createdAt).toLocaleString('id-ID')
+        ];
+        values.forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        adminTransactionList.appendChild(row);
+    });
+    adminEmptyState.classList.toggle('hidden', sales.length > 0);
+}
 
 // ==========================================
 // 3. LOGIKA PEMBELIAN TIKET & QR CODE
@@ -172,13 +273,39 @@ window.addEventListener('click', (e) => {
 
 // Ketika Tombol Bayar Sekarang Ditekan -> Generate QR Code
 btnConfirmPay.addEventListener('click', () => {
-    const qty = ticketQtyInput.value;
+    const qty = Number(ticketQtyInput.value);
     const ticketType = modalTicketType.textContent;
     const currentUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+    if (!Number.isInteger(qty) || qty < 1 || qty > 5) {
+        alert("Jumlah tiket harus berupa bilangan bulat antara 1 dan 5.");
+        return;
+    }
+
+    const sales = readTicketSales();
+    if (!sales) {
+        return;
+    }
     
     // Buat kode unik tiket (Contoh: SKULL-2026-X9A2)
     const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
     const uniqueTicketId = `SKULL-2026-${randomString}`;
+    const sale = {
+        ticketId: uniqueTicketId,
+        buyer: currentUser ? currentUser.name : 'Metalhead',
+        ticketType,
+        quantity: qty,
+        total: selectedPricePerItem * qty,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+        localStorage.setItem('ticketSales', JSON.stringify([...sales, sale]));
+    } catch (error) {
+        console.error("Gagal menyimpan transaksi tiket:", error);
+        alert("Transaksi tidak dapat disimpan di browser ini. E-ticket belum dibuat.");
+        return;
+    }
 
     // Sembunyikan form pembayaran, tampilkan e-ticket section
     modalTitle.textContent = "E-TICKET KONSER";

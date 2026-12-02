@@ -2,6 +2,12 @@
 
 Website penjualan tiket konser bertema *Heavy Metal / Skull* ini dibuat untuk memenuhi tugas proyek mata kuliah Pemrograman Web / Praktikum Pemrograman. 
 
+### Akun admin demo
+- Email: `admin@skullcrush.com`
+- Password: `admin123`
+
+Setelah login sebagai admin, dashboard menampilkan jumlah tiket terjual, pemasukan, ringkasan per kategori, dan transaksi terbaru. Data transaksi disimpan di `localStorage` browser yang sama. Ini hanya simulasi front-end: akun dan data dapat diubah dari browser, sehingga fitur ini bukan sistem autentikasi atau pencatatan keuangan yang aman untuk produksi.
+
 ---
 
 ## 📋 Identitas Mahasiswa

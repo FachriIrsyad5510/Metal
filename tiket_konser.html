@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SKULL CRUSH - Metal Concert Tickets</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
     <div class="bg-overlay">
         <img src="assets/images/a7x-concert.jpg" alt="A7X Concert Background" class="bg-concert-img">
     </div>
+
 
     <!-- 1. SECTION LOGIN & REGISTRASI -->
     <section id="auth-section" class="auth-container">
@@ -67,19 +68,85 @@
         </div>
     </section>
 
-    <!-- 2. SECTION UTAMA (KONSER & TIKET) -->
-    <main id="main-content" class="hidden">
-        <header class="navbar">
-            <div class="nav-brand">
-                <span>☠️</span> SKULL CRUSH '26
-            </div>
-            <div class="user-profile">
-                <span id="user-display-name">Metalhead</span>
-                <button id="btn-logout" class="btn-logout">LOGOUT</button>
-            </div>
-        </header>
 
-        <section class="hero-section">
+    <main id="main-content" class="hidden">
+    <header class="navbar">
+        <div class="nav-brand">
+            <span>☠️</span> SKULL CRUSH '26
+        </div>
+
+        <div class="user-profile">
+            <!-- Tombol pintasan ke Denah Venue -->
+            <a href="#venue-map" class="btn-venue-link">🗺️ DENAH VENUE</a>
+            <span id="user-display-name">Metalhead</span>
+            <button id="btn-logout" class="btn-logout">LOGOUT</button>
+        </div>
+    </header>
+
+    <section id="admin-dashboard" class="admin-dashboard hidden">
+        <h1 class="section-title">DASHBOARD ADMIN</h1>
+        <div class="admin-summary">
+            <article class="admin-stat">
+                <h2>TIKET TERJUAL</h2>
+                <p id="admin-tickets-sold">0</p>
+            </article>
+            <article class="admin-stat">
+                <h2>TOTAL PEMASUKAN</h2>
+                <p id="admin-revenue">Rp 0</p>
+            </article>
+        </div>
+        <h2 class="admin-subtitle">PENJUALAN PER KATEGORI</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Kategori</th><th>Tiket Terjual</th><th>Pemasukan</th></tr>
+                </thead>
+                <tbody id="admin-category-sales"></tbody>
+            </table>
+        </div>
+        <h2 class="admin-subtitle">TRANSAKSI TERBARU</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>ID Tiket</th><th>Pembeli</th><th>Kategori</th><th>Jumlah</th><th>Total</th><th>Waktu</th></tr>
+                </thead>
+                <tbody id="admin-transaction-list"></tbody>
+            </table>
+        </div>
+        <p id="admin-empty-state" class="admin-empty-state hidden">Belum ada transaksi tiket.</p>
+    </section>
+
+    <section class="hero-section customer-content">
+        <h1 class="hero-title">SKULL CRUSH FESTIVAL 2026</h1>
+        <p class="hero-subtitle">Guncang Jiwamu di Panggung Paling Kelam Tahun Ini!</p>
+        <div class="event-details">
+            <p>📍 <strong>Lokasi:</strong> Stadium Gelora Bung Karno, Jakarta</p>
+            <p>📅 <strong>Tanggal:</strong> 13 Desember 2026</p>
+        </div>
+    </section>
+
+    <!-- DENAH VENUE / SEATING MAP -->
+    <section id="venue-map" class="venue-section customer-content">
+        <h2 class="section-title">DENAH PANGGUNG & KATEGORI</h2>
+        <div class="venue-layout">
+            <div class="zone stage-zone">🎸 MAIN STAGE (PANGGUNG UTAMA) 🎸</div>
+            <div class="zone vip-zone">
+                <strong>VIP SKULL ZONE</strong>
+                <span>Baris Depan & Prioritas Utama</span>
+            </div>
+            <div class="zone moshpit-zone">
+                <strong>MOSH PIT AREA</strong>
+                <span>Standing Area Tengah</span>
+            </div>
+            <div class="zone tribune-zone">
+                <strong>TRIBUNE SEATING</strong>
+                <span>Area Duduk Bertingkat (Belakang & Samping)</span>
+            </div>
+        </div>
+    </section>
+
+
+        <section class="hero-section customer-content">
             <h1 class="hero-title">SKULL CRUSH FESTIVAL 2026</h1>
             <p class="hero-subtitle">Guncang Jiwamu di Panggung Paling Kelam Tahun Ini!</p>
             <div class="event-details">
@@ -89,7 +156,7 @@
         </section>
 
         <!-- Catalog Tiket dengan Visual Ilustrasi Menarik -->
-        <section class="tickets-section">
+        <section class="tickets-section customer-content">
             <h2 class="section-title">PILIH KATEGORI TIKET</h2>
             <div class="ticket-grid">
 
@@ -180,5 +247,9 @@
     </div>
 
     <script src="script.js"></script>
+
+    <div class="footer">
+        <p>&copy; 2026 SKULL CRUSH FESTIVAL. All Rights Reserved.</p>
+    </div>
 </body>
 </html>
